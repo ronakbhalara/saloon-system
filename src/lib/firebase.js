@@ -12,12 +12,26 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const database = getDatabase(app);
+// Initialize Firebase only if all required config is available
+let app;
+let database;
+
+if (typeof window !== 'undefined' && firebaseConfig.projectId) {
+  try {
+    app = initializeApp(firebaseConfig);
+    database = getDatabase(app);
+  } catch (error) {
+    console.error('Firebase initialization error:', error);
+  }
+}
 
 // Service functions for dashboard data
 export const fetchDashboardData = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return null;
+  }
+  
   try {
     const dbRef = ref(database);
     const snapshot = await get(dbRef);
@@ -36,6 +50,11 @@ export const fetchDashboardData = async () => {
 };
 
 export const fetchAppointments = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return {};
+  }
+  
   try {
     const appointmentsRef = ref(database, 'appointments');
     const snapshot = await get(appointmentsRef);
@@ -52,6 +71,11 @@ export const fetchAppointments = async () => {
 };
 
 export const fetchServices = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return {};
+  }
+  
   try {
     const servicesRef = ref(database, 'services');
     const snapshot = await get(servicesRef);
@@ -68,6 +92,11 @@ export const fetchServices = async () => {
 };
 
 export const fetchCustomers = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return {};
+  }
+  
   try {
     const customersRef = ref(database, 'customers');
     const snapshot = await get(customersRef);
@@ -84,6 +113,11 @@ export const fetchCustomers = async () => {
 };
 
 export const fetchBilling = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return {};
+  }
+  
   try {
     const billingRef = ref(database, 'billing');
     const snapshot = await get(billingRef);
@@ -100,6 +134,11 @@ export const fetchBilling = async () => {
 };
 
 export const fetchInvoices = async () => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return {};
+  }
+  
   try {
     const invoicesRef = ref(database, 'invoices');
     const snapshot = await get(invoicesRef);
@@ -116,6 +155,11 @@ export const fetchInvoices = async () => {
 };
 
 export const saveAppointment = async (appointmentData) => {
+  if (!database) {
+    console.warn('Firebase not initialized');
+    return { success: false, error: 'Firebase not initialized' };
+  }
+  
   try {
     const appointmentsRef = ref(database, 'appointments');
     const newAppointmentRef = push(appointmentsRef);

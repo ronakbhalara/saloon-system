@@ -8,6 +8,9 @@ import { database } from "@/lib/firebase";
 import { ref, get, push, update, remove, onValue } from "firebase/database";
 import html2canvas from "html2canvas";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+
+// Force dynamic rendering to prevent static generation during build
+export const dynamic = 'force-dynamic';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
